@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+@import "react-big-calendar/lib/css/react-big-calendar.css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary-50: #ecfeff;
+  --color-primary-100: #cffafe;
+  --color-primary-200: #a5f3fc;
+  --color-primary-300: #67e8f9;
+  --color-primary-400: #22d3ee;
+  --color-primary-500: #06b6d4;
+  --color-primary-600: #0891b2;
+  --color-primary-700: #0e7490;
+  --color-primary-800: #155e75;
+  --color-primary-900: #164e63;
+  --color-primary-950: #083344;
+
+  --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    @apply m-0 h-full p-0;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-50;
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-semibold tracking-normal;
+    font-family: var(--font-display);
+  }
+}
+
+@layer components {
+  .surface {
+    @apply rounded-lg border border-slate-200 bg-white shadow-sm shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/40;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-primary-600/20 transition hover:bg-primary-700 active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+  }
+
+  .field {
+    @apply rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-primary-500 focus:ring-4 focus:ring-primary-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:ring-primary-950;
+  }
+}
+
+@layer components {
+  .rbc-calendar {
+    @apply font-sans;
+  }
+
+  .rbc-toolbar {
+    @apply mb-4 items-center gap-3;
+  }
+
+  .rbc-toolbar button {
+    @apply rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+  }
+
+  .rbc-toolbar button.rbc-active {
+    @apply border-primary-600 bg-primary-600 text-white;
+  }
+
+  .rbc-toolbar-label {
+    @apply font-display text-lg font-bold text-slate-900 dark:text-white;
+  }
+
+  .rbc-month-view,
+  .rbc-time-view,
+  .rbc-agenda-view {
+    @apply overflow-hidden rounded-lg border-slate-200 dark:border-slate-700;
+  }
+
+  .rbc-header {
+    @apply border-slate-200 bg-slate-50 py-3 text-xs font-bold uppercase text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300;
+  }
+
+  .rbc-day-bg,
+  .rbc-time-header-content,
+  .rbc-time-gutter {
+    @apply bg-white dark:bg-slate-900;
+  }
+
+  .rbc-off-range-bg {
+    @apply bg-slate-50 dark:bg-slate-950;
+  }
+
+  .rbc-today {
+    @apply bg-primary-50 dark:bg-primary-950/50;
+  }
+
+  .rbc-event {
+    @apply rounded-md border-0 bg-primary-600 px-2 py-1 text-xs shadow-sm;
+  }
+}
