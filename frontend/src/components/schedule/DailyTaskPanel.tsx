@@ -168,23 +168,25 @@ export default function DailyTaskPanel() {
                     </div>
                   ) : (
                     <>
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-col items-start gap-2">
                         <h3 className={`font-semibold ${task.completedToday ? 'text-slate-400 line-through' : 'text-slate-900 dark:text-white'}`}>
                           {task.title}
                         </h3>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-xs font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
-                          <Flame className="h-3.5 w-3.5" />
-                          连续打卡 {task.streakDays ?? 0} 天
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-1 text-xs font-bold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
-                          <ShieldCheck className="h-3.5 w-3.5" />
-                          保护卡 {task.protectionCardCount ?? 0} 张
-                        </span>
-                        {!task.enabled && (
-                          <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-500 dark:bg-slate-800">
-                            已停用
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-xs font-bold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                            <Flame className="h-3.5 w-3.5" />
+                            连续打卡 {task.streakDays ?? 0} 天
                           </span>
-                        )}
+                          <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-1 text-xs font-bold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">
+                            <ShieldCheck className="h-3.5 w-3.5" />
+                            保护卡 {task.protectionCardCount ?? 0} 张
+                          </span>
+                          {!task.enabled && (
+                            <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-500 dark:bg-slate-800">
+                              已停用
+                            </span>
+                          )}
+                        </div>
                       </div>
                       {task.description && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{task.description}</p>}
                     </>
@@ -353,7 +355,7 @@ function DailyTaskCalendarModal({
             </button>
           </div>
 
-          <div className="mx-auto w-full max-w-[520px]">
+          <div className="mx-auto w-full max-w-[650px]">
             <div className="mb-4 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-800 dark:bg-slate-950">
               <button type="button" onClick={previousMonth} className="rounded-md p-2 text-slate-500 hover:bg-white hover:text-slate-900 dark:hover:bg-slate-900 dark:hover:text-white">
                 <ChevronLeft className="h-4 w-4" />
@@ -398,16 +400,16 @@ function DailyTaskCalendarModal({
                   <div
                     key={key}
                     data-checkin-day="true"
-                    className={`h-[42px] min-h-0 rounded-md border px-1.5 py-1 ${colorClass} ${!isCurrentMonth ? 'opacity-40' : ''}`}
+                    className={`h-[54px] min-h-0 rounded-md border px-2 py-1.5 ${colorClass} ${!isCurrentMonth ? 'opacity-40' : ''}`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className={`text-xs font-bold ${isToday ? 'rounded-full bg-slate-900 px-1.5 py-0.5 text-white dark:bg-white dark:text-slate-900' : ''}`}>
+                      <span className={`text-sm font-bold ${isToday ? 'rounded-full bg-slate-900 px-1.5 py-0.5 text-white dark:bg-white dark:text-slate-900' : ''}`}>
                         {day.date()}
                       </span>
-                      {completed && <CheckCircle2 className="h-3 w-3" />}
+                      {completed && <CheckCircle2 className="h-3.5 w-3.5" />}
                     </div>
                     {(completed || missed) && (
-                      <div className="truncate text-[10px] font-semibold leading-4">
+                      <div className="truncate text-xs font-semibold leading-5">
                         {completed ? (completions.find((item) => item.taskDate === key)?.protectedCompletion ? '保护卡' : '已打卡') : '未打卡'}
                       </div>
                     )}

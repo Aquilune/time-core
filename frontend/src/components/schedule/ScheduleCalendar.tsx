@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
-import { Calendar as BigCalendar, dayjsLocalizer, type EventProps } from 'react-big-calendar'
+import { useState } from 'react'
+import { Calendar as BigCalendar, dayjsLocalizer, type EventProps, type View } from 'react-big-calendar'
 import type { ScheduleItem } from '../../types/schedule'
 
 dayjs.locale('zh-cn')
@@ -31,8 +32,11 @@ interface ScheduleCalendarProps {
 }
 
 export default function ScheduleCalendar({ items, onSelectItem }: ScheduleCalendarProps) {
+  const [view, setView] = useState<View>('week')
+  const calendarHeight = view === 'week' || view === 'day' ? 'h-[1500px]' : 'h-[700px]'
+
   return (
-    <div className="surface min-h-[700px] p-5">
+    <div className="surface p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">日历视图</h2>
@@ -45,7 +49,7 @@ export default function ScheduleCalendar({ items, onSelectItem }: ScheduleCalend
         </span>
       </div>
 
-      <div className="h-[620px]">
+      <div className={`schedule-calendar ${calendarHeight}`}>
         <BigCalendar
           localizer={localizer}
           events={items}
@@ -53,6 +57,8 @@ export default function ScheduleCalendar({ items, onSelectItem }: ScheduleCalend
           endAccessor="end"
           titleAccessor="title"
           defaultView="week"
+          view={view}
+          onView={setView}
           views={['month', 'week', 'day', 'agenda']}
           culture="zh-cn"
           popup

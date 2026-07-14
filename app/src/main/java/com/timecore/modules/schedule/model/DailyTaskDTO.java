@@ -8,17 +8,17 @@ import java.time.LocalDateTime;
 @Getter
 public class DailyTaskDTO {
 
-    private String id;
-    private String title;
-    private String description;
-    private Boolean enabled;
-    private LocalDate taskDate;
-    private Boolean completedToday;
-    private Integer streakDays;
-    private Integer protectionCardCount;
-    private LocalDateTime completedAt;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+    private String id;                          // id
+    private String title;                       // 标题
+    private String description;                 // 描述
+    private Boolean enabled;                    // 是否停用
+    private LocalDate taskDate;                 // 任务日期
+    private Boolean completedToday;             // 今日是否已完成
+    private Integer streakDays;                 // 连续天数
+    private Integer protectionCardCount;        // 保护卡数量
+    private LocalDateTime completedAt;          // 完成时间
+    private LocalDateTime createdAt;            // 创建时间
+    private LocalDateTime updatedAt;            // 更新时间
 
     public void setId(String id) {
         this.id = id;

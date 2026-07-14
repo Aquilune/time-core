@@ -109,4 +109,9 @@
   .rbc-event {
     @apply rounded-md border-0 bg-primary-600 px-2 py-1 text-xs shadow-sm;
   }
+
+  .schedule-calendar .rbc-time-view,
+  .schedule-calendar .rbc-time-content {
+    overflow: visible;
+  }
 }

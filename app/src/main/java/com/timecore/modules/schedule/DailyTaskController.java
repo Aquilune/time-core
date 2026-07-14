@@ -94,6 +94,7 @@ public class DailyTaskController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end
     ) {
+        log.info("getCompletionCalendar id={}, start={}, end={}", id, start, end);
         return Result.success(dailyTaskService.getCompletionCalendar(id, start, end));
     }
 
