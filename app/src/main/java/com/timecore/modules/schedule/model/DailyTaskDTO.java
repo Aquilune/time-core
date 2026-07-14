@@ -14,6 +14,8 @@ public class DailyTaskDTO {
     private Boolean enabled;
     private LocalDate taskDate;
     private Boolean completedToday;
+    private Integer streakDays;
+    private Integer protectionCardCount;
     private LocalDateTime completedAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -40,6 +42,14 @@ public class DailyTaskDTO {
 
     public void setCompletedToday(Boolean completedToday) {
         this.completedToday = completedToday;
+    }
+
+    public void setStreakDays(Integer streakDays) {
+        this.streakDays = streakDays;
+    }
+
+    public void setProtectionCardCount(Integer protectionCardCount) {
+        this.protectionCardCount = protectionCardCount;
     }
 
     public void setCompletedAt(LocalDateTime completedAt) {

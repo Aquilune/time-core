@@ -39,6 +39,9 @@ public class DailyTaskCompletionEntity {
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
+    @Column(name = "protected_completion")
+    private Boolean protectedCompletion = false;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
@@ -90,5 +93,13 @@ public class DailyTaskCompletionEntity {
 
     public void setCompletedAt(LocalDateTime completedAt) {
         this.completedAt = completedAt;
+    }
+
+    public Boolean getProtectedCompletion() {
+        return protectedCompletion;
+    }
+
+    public void setProtectedCompletion(Boolean protectedCompletion) {
+        this.protectedCompletion = protectedCompletion;
     }
 }

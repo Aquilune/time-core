@@ -3,6 +3,7 @@ package com.timecore.modules.schedule.service;
 import com.timecore.common.exception.BusinessException;
 import com.timecore.common.exception.ErrorCode;
 import com.timecore.modules.schedule.model.CreateDailyTaskRequest;
+import com.timecore.modules.schedule.model.DailyTaskCompletionDTO;
 import com.timecore.modules.schedule.model.DailyTaskCompletionEntity;
 import com.timecore.modules.schedule.model.DailyTaskDTO;
 import com.timecore.modules.schedule.model.DailyTaskEntity;
@@ -16,6 +17,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -44,6 +46,8 @@ public class DailyTaskService {
         entity.setTitle(request.getTitle());
         entity.setDescription(request.getDescription());
         entity.setEnabled(true);
+        entity.setProtectionCardCount(0);
+        entity.setAwardedProtectionWeeks(0);
         return toDTO(taskRepository.save(entity), null, LocalDate.now());
     }
 
@@ -74,6 +78,17 @@ public class DailyTaskService {
                 .collect(Collectors.toList());
     }
 
+    public List<DailyTaskCompletionDTO> getCompletionCalendar(Long id, LocalDate start, LocalDate end) {
+        DailyTaskEntity task = getTaskByIdOrThrow(id);
+        LocalDate today = LocalDate.now();
+        LocalDate startDate = start == null ? today.minusYears(1) : start;
+        LocalDate endDate = end == null ? today : end;
+
+        return completionRepository.findByTaskAndTaskDateBetweenOrderByTaskDateAsc(task, startDate, endDate).stream()
+                .map(this::toCompletionDTO)
+                .collect(Collectors.toList());
+    }
+
     @Transactional
     public DailyTaskDTO updateCompletion(Long id, LocalDate date, Boolean completed) {
         DailyTaskEntity task = getTaskByIdOrThrow(id);
@@ -83,9 +98,12 @@ public class DailyTaskService {
 
         completion.setCompleted(completed);
         completion.setCompletedAt(Boolean.TRUE.equals(completed) ? LocalDateTime.now() : null);
+        completion.setProtectedCompletion(false);
         markTodayReminderReadIfCompleted(task, targetDate, completed);
 
-        return toDTO(task, completionRepository.save(completion), targetDate);
+        DailyTaskCompletionEntity savedCompletion = completionRepository.saveAndFlush(completion);
+        awardProtectionCardsIfNeeded(task, targetDate, savedCompletion);
+        return toDTO(task, savedCompletion, targetDate);
     }
 
     @Transactional
@@ -98,9 +116,46 @@ public class DailyTaskService {
         boolean nextCompleted = !Boolean.TRUE.equals(completion.getCompleted());
         completion.setCompleted(nextCompleted);
         completion.setCompletedAt(nextCompleted ? LocalDateTime.now() : null);
+        completion.setProtectedCompletion(false);
         markTodayReminderReadIfCompleted(task, targetDate, nextCompleted);
 
-        return toDTO(task, completionRepository.save(completion), targetDate);
+        DailyTaskCompletionEntity savedCompletion = completionRepository.saveAndFlush(completion);
+        awardProtectionCardsIfNeeded(task, targetDate, savedCompletion);
+        taskRepository.save(task);
+        return toDTO(task, savedCompletion, targetDate);
+    }
+
+    @Transactional
+    public DailyTaskDTO useProtectionCard(Long id, LocalDate date) {
+        DailyTaskEntity task = getTaskByIdOrThrow(id);
+        LocalDate targetDate = date == null ? LocalDate.now().minusDays(1) : date;
+        LocalDate today = LocalDate.now();
+
+        if (targetDate.isAfter(today)) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "Protection card can not be used for a future date");
+        }
+        if (targetDate.isBefore(today.minusYears(1))) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "Protection card can only be used within the last year");
+        }
+        if (safeInt(task.getProtectionCardCount()) <= 0) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "No protection card available");
+        }
+
+        DailyTaskCompletionEntity completion = findCompletion(task, targetDate)
+                .orElseGet(() -> createCompletion(task, targetDate));
+        if (Boolean.TRUE.equals(completion.getCompleted())) {
+            throw new BusinessException(ErrorCode.BAD_REQUEST, "The date has already been completed");
+        }
+
+        task.setProtectionCardCount(safeInt(task.getProtectionCardCount()) - 1);
+        completion.setCompleted(true);
+        completion.setCompletedAt(LocalDateTime.now());
+        completion.setProtectedCompletion(true);
+
+        DailyTaskCompletionEntity savedCompletion = completionRepository.saveAndFlush(completion);
+        awardProtectionCardsIfNeeded(task, today, null);
+        taskRepository.save(task);
+        return toDTO(task, findCompletion(task, today).orElse(null), today);
     }
 
     @Transactional
@@ -198,9 +253,59 @@ public class DailyTaskService {
         dto.setEnabled(entity.getEnabled());
         dto.setTaskDate(taskDate);
         dto.setCompletedToday(completion != null && Boolean.TRUE.equals(completion.getCompleted()));
+        dto.setStreakDays(calculateStreakDays(entity, taskDate, completion));
+        dto.setProtectionCardCount(safeInt(entity.getProtectionCardCount()));
         dto.setCompletedAt(completion == null ? null : completion.getCompletedAt());
         dto.setCreatedAt(entity.getCreatedAt());
         dto.setUpdatedAt(entity.getUpdatedAt());
+        return dto;
+    }
+
+    private int calculateStreakDays(DailyTaskEntity task, LocalDate date, DailyTaskCompletionEntity currentCompletion) {
+        LocalDate earliestDate = date.minusYears(1);
+        Set<LocalDate> completedDates = completionRepository.findByTaskAndCompletedTrueAndTaskDateBetweenOrderByTaskDateDesc(task, earliestDate, date).stream()
+                .map(DailyTaskCompletionEntity::getTaskDate)
+                .collect(Collectors.toSet());
+
+        if (currentCompletion != null && Boolean.TRUE.equals(currentCompletion.getCompleted())) {
+            completedDates.add(currentCompletion.getTaskDate());
+        }
+
+        LocalDate cursor = completedDates.contains(date) ? date : date.minusDays(1);
+        int streak = 0;
+
+        while (completedDates.contains(cursor)) {
+            streak++;
+            cursor = cursor.minusDays(1);
+        }
+
+        return streak;
+    }
+
+    private void awardProtectionCardsIfNeeded(DailyTaskEntity task, LocalDate date, DailyTaskCompletionEntity currentCompletion) {
+        int streakDays = calculateStreakDays(task, date, currentCompletion);
+        int completedWeeks = streakDays / 7;
+        int awardedWeeks = safeInt(task.getAwardedProtectionWeeks());
+        if (completedWeeks <= awardedWeeks) {
+            return;
+        }
+
+        int newCards = completedWeeks - awardedWeeks;
+        task.setProtectionCardCount(safeInt(task.getProtectionCardCount()) + newCards);
+        task.setAwardedProtectionWeeks(completedWeeks);
+    }
+
+    private int safeInt(Integer value) {
+        return value == null ? 0 : value;
+    }
+
+    private DailyTaskCompletionDTO toCompletionDTO(DailyTaskCompletionEntity entity) {
+        DailyTaskCompletionDTO dto = new DailyTaskCompletionDTO();
+        dto.setTaskId(String.valueOf(entity.getTask().getId()));
+        dto.setTaskDate(entity.getTaskDate());
+        dto.setCompleted(entity.getCompleted());
+        dto.setProtectedCompletion(entity.getProtectedCompletion());
+        dto.setCompletedAt(entity.getCompletedAt());
         return dto;
     }
 

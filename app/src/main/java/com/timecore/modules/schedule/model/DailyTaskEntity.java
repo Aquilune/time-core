@@ -30,6 +30,12 @@ public class DailyTaskEntity {
     @Column(nullable = false)
     private Boolean enabled = true;
 
+    @Column(name = "protection_card_count")
+    private Integer protectionCardCount = 0;
+
+    @Column(name = "awarded_protection_weeks")
+    private Integer awardedProtectionWeeks = 0;
+
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
@@ -61,6 +67,14 @@ public class DailyTaskEntity {
 
     public void setEnabled(Boolean enabled) {
         this.enabled = enabled;
+    }
+
+    public void setProtectionCardCount(Integer protectionCardCount) {
+        this.protectionCardCount = protectionCardCount;
+    }
+
+    public void setAwardedProtectionWeeks(Integer awardedProtectionWeeks) {
+        this.awardedProtectionWeeks = awardedProtectionWeeks;
     }
 
 }

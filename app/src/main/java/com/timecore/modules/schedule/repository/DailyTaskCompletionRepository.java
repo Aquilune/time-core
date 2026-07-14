@@ -15,5 +15,11 @@ public interface DailyTaskCompletionRepository extends JpaRepository<DailyTaskCo
 
     List<DailyTaskCompletionEntity> findByTaskDate(LocalDate taskDate);
 
+    List<DailyTaskCompletionEntity> findByTaskAndTaskDateBetweenOrderByTaskDateAsc(DailyTaskEntity task, LocalDate start, LocalDate end);
+
+    List<DailyTaskCompletionEntity> findByTaskAndCompletedTrueOrderByTaskDateDesc(DailyTaskEntity task);
+
+    List<DailyTaskCompletionEntity> findByTaskAndCompletedTrueAndTaskDateBetweenOrderByTaskDateDesc(DailyTaskEntity task, LocalDate start, LocalDate end);
+
     void deleteByTask(DailyTaskEntity task);
 }

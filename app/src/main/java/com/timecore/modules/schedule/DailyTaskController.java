@@ -2,6 +2,7 @@ package com.timecore.modules.schedule;
 
 import com.timecore.common.result.Result;
 import com.timecore.modules.schedule.model.CreateDailyTaskRequest;
+import com.timecore.modules.schedule.model.DailyTaskCompletionDTO;
 import com.timecore.modules.schedule.model.DailyTaskDTO;
 import com.timecore.modules.schedule.model.ReminderMessageDTO;
 import com.timecore.modules.schedule.model.UpdateDailyTaskRequest;
@@ -77,6 +78,23 @@ public class DailyTaskController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
     ) {
         return Result.success(dailyTaskService.toggleCompletion(id, date));
+    }
+
+    @PatchMapping("/{id}/protection-card")
+    public Result<DailyTaskDTO> useProtectionCard(
+            @PathVariable Long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
+    ) {
+        return Result.success(dailyTaskService.useProtectionCard(id, date));
+    }
+
+    @GetMapping("/{id}/completions")
+    public Result<List<DailyTaskCompletionDTO>> getCompletionCalendar(
+            @PathVariable Long id,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate start,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end
+    ) {
+        return Result.success(dailyTaskService.getCompletionCalendar(id, start, end));
     }
 
     @PostMapping("/reminders/scan")

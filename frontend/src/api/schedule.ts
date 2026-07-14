@@ -1,5 +1,12 @@
 import { request } from './request'
-import type { DailyTask, DailyTaskDraft, ReminderMessage, ScheduleDraft, ScheduleItem } from '../types/schedule'
+import type {
+  DailyTask,
+  DailyTaskCompletion,
+  DailyTaskDraft,
+  ReminderMessage,
+  ScheduleDraft,
+  ScheduleItem,
+} from '../types/schedule'
 
 interface ApiResult<T> {
   code: number
@@ -74,8 +81,10 @@ export const scheduleApi = {
 }
 
 export const dailyTaskApi = {
-  async list(): Promise<DailyTask[]> {
-    const result = await request.get<unknown, ApiResult<DailyTask[]>>('/daily-tasks')
+  async list(date?: string): Promise<DailyTask[]> {
+    const result = await request.get<unknown, ApiResult<DailyTask[]>>('/daily-tasks', {
+      params: date ? { date } : undefined,
+    })
     return assertSuccess(result)
   },
 
@@ -98,8 +107,24 @@ export const dailyTaskApi = {
     assertSuccess(result)
   },
 
-  async toggleCompleted(id: string): Promise<DailyTask> {
-    const result = await request.patch<unknown, ApiResult<DailyTask>>(`/daily-tasks/${id}/toggle-completed`)
+  async toggleCompleted(id: string, date?: string): Promise<DailyTask> {
+    const result = await request.patch<unknown, ApiResult<DailyTask>>(`/daily-tasks/${id}/toggle-completed`, null, {
+      params: date ? { date } : undefined,
+    })
+    return assertSuccess(result)
+  },
+
+  async useProtectionCard(id: string, date: string): Promise<DailyTask> {
+    const result = await request.patch<unknown, ApiResult<DailyTask>>(`/daily-tasks/${id}/protection-card`, null, {
+      params: { date },
+    })
+    return assertSuccess(result)
+  },
+
+  async completions(id: string, start: string, end: string): Promise<DailyTaskCompletion[]> {
+    const result = await request.get<unknown, ApiResult<DailyTaskCompletion[]>>(`/daily-tasks/${id}/completions`, {
+      params: { start, end },
+    })
     return assertSuccess(result)
   },
 

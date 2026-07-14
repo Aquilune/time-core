@@ -32,6 +32,8 @@ export interface DailyTask {
   enabled: boolean
   taskDate: string
   completedToday: boolean
+  streakDays: number
+  protectionCardCount: number
   completedAt: string | null
 }
 
@@ -48,4 +50,12 @@ export interface ReminderMessage {
   content: string
   read: boolean
   createdAt: string
+}
+
+export interface DailyTaskCompletion {
+  taskId: string
+  taskDate: string
+  completed: boolean
+  protectedCompletion: boolean
+  completedAt: string | null
 }

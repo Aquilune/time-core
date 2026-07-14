@@ -1,12 +1,14 @@
+import dayjs from 'dayjs'
 import { useEffect, useMemo, useState } from 'react'
 import { dailyTaskApi } from '../api/schedule'
-import type { DailyTask, DailyTaskDraft, ReminderMessage } from '../types/schedule'
+import type { DailyTask, DailyTaskCompletion, DailyTaskDraft, ReminderMessage } from '../types/schedule'
 
 export function useDailyTasks() {
   const [tasks, setTasks] = useState<DailyTask[]>([])
   const [reminders, setReminders] = useState<ReminderMessage[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const today = dayjs().format('YYYY-MM-DD')
 
   const unfinishedCount = useMemo(
     () => tasks.filter((task) => task.enabled && !task.completedToday).length,
@@ -19,7 +21,7 @@ export function useDailyTasks() {
 
     try {
       const [nextTasks, nextReminders] = await Promise.all([
-        dailyTaskApi.list(),
+        dailyTaskApi.list(today),
         dailyTaskApi.listReminders(true),
       ])
       setTasks(nextTasks)
@@ -51,10 +53,44 @@ export function useDailyTasks() {
     setError(null)
 
     try {
-      const task = await dailyTaskApi.toggleCompleted(id)
-      setTasks((current) => current.map((item) => (item.id === id ? task : item)))
+      const nextTask = await dailyTaskApi.toggleCompleted(id, today)
+      setTasks((current) =>
+        current.map((item) => {
+          if (item.id !== id) {
+            return item
+          }
+
+          const previousStreakDays = item.streakDays ?? 0
+          const apiStreakDays = nextTask.streakDays ?? 0
+          const fallbackStreakDays = nextTask.completedToday
+            ? item.completedToday
+              ? Math.max(previousStreakDays, 1)
+              : previousStreakDays + 1
+            : apiStreakDays
+
+          return {
+            ...item,
+            ...nextTask,
+            taskDate: nextTask.taskDate ?? today,
+            streakDays: nextTask.completedToday ? Math.max(apiStreakDays, fallbackStreakDays, 1) : apiStreakDays,
+          }
+        }),
+      )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update daily task')
+    }
+  }
+
+  const useProtectionCard = async (id: string, date: string) => {
+    setError(null)
+
+    try {
+      const nextTask = await dailyTaskApi.useProtectionCard(id, date)
+      setTasks((current) => current.map((item) => (item.id === id ? { ...item, ...nextTask } : item)))
+      return nextTask
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to use protection card')
+      throw err
     }
   }
 
@@ -104,6 +140,17 @@ export function useDailyTasks() {
     }
   }
 
+  const loadCompletions = async (id: string, start: string, end: string): Promise<DailyTaskCompletion[]> => {
+    setError(null)
+
+    try {
+      return await dailyTaskApi.completions(id, start, end)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load completion calendar')
+      return []
+    }
+  }
+
   return {
     tasks,
     reminders,
@@ -114,8 +161,10 @@ export function useDailyTasks() {
     updateTask,
     deleteTask,
     toggleTask,
+    useProtectionCard,
     scanReminders,
     markAllRead,
+    loadCompletions,
     reload: load,
   }
 }
