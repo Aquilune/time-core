@@ -17,7 +17,7 @@ const initialDraft: ScheduleDraft = {
 interface ScheduleFormModalProps {
   open: boolean
   onClose: () => void
-  onSubmit: (draft: ScheduleDraft) => void
+  onSubmit: (draft: ScheduleDraft) => void | Promise<void>
 }
 
 export default function ScheduleFormModal({ open, onClose, onSubmit }: ScheduleFormModalProps) {
@@ -31,9 +31,9 @@ export default function ScheduleFormModal({ open, onClose, onSubmit }: ScheduleF
     setDraft((current) => ({ ...current, [key]: value }))
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    onSubmit(draft)
+    await onSubmit(draft)
     setDraft(initialDraft)
     onClose()
   }

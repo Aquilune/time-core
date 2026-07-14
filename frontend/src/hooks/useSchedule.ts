@@ -1,46 +1,32 @@
 import dayjs from 'dayjs'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { scheduleApi } from '../api/schedule'
 import type { ScheduleCategory, ScheduleDraft, ScheduleItem } from '../types/schedule'
 
-const defaultSchedules: ScheduleItem[] = [
-  {
-    id: '1',
-    title: '复习 React 路由设计',
-    description: '整理页面入口、懒加载和布局组件的实现方式。',
-    location: '书房',
-    category: 'study',
-    priority: 'high',
-    start: dayjs().hour(9).minute(0).second(0).toDate(),
-    end: dayjs().hour(10).minute(30).second(0).toDate(),
-    completed: false,
-  },
-  {
-    id: '2',
-    title: '个人主页内容梳理',
-    description: '补充技能、项目经历和近期目标。',
-    location: '线上文档',
-    category: 'work',
-    priority: 'medium',
-    start: dayjs().hour(14).minute(0).second(0).toDate(),
-    end: dayjs().hour(15).minute(0).second(0).toDate(),
-    completed: false,
-  },
-  {
-    id: '3',
-    title: '社区分享：时间块方法',
-    description: '发布一篇关于学习计划拆分的分享。',
-    location: '社区',
-    category: 'community',
-    priority: 'low',
-    start: dayjs().add(1, 'day').hour(19).minute(30).second(0).toDate(),
-    end: dayjs().add(1, 'day').hour(20).minute(30).second(0).toDate(),
-    completed: true,
-  },
-]
-
 export function useSchedule() {
-  const [items, setItems] = useState<ScheduleItem[]>(defaultSchedules)
+  const [items, setItems] = useState<ScheduleItem[]>([])
   const [activeCategory, setActiveCategory] = useState<ScheduleCategory | 'all'>('all')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const loadSchedules = async () => {
+    setLoading(true)
+    setError(null)
+
+    try {
+      const schedules = await scheduleApi.list()
+      setItems(schedules)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '加载日程失败'
+      setError(message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    void loadSchedules()
+  }, [])
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => activeCategory === 'all' || item.category === activeCategory)
@@ -52,28 +38,29 @@ export function useSchedule() {
       .sort((a, b) => a.start.getTime() - b.start.getTime())
   }, [filteredItems])
 
-  const createSchedule = (draft: ScheduleDraft) => {
-    const start = dayjs(`${draft.date} ${draft.startTime}`).toDate()
-    const end = dayjs(`${draft.date} ${draft.endTime}`).toDate()
-    const nextItem: ScheduleItem = {
-      id: crypto.randomUUID(),
-      title: draft.title,
-      description: draft.description,
-      location: draft.location,
-      category: draft.category,
-      priority: draft.priority,
-      start,
-      end,
-      completed: false,
-    }
+  const createSchedule = async (draft: ScheduleDraft) => {
+    setError(null)
 
-    setItems((current) => [nextItem, ...current])
+    try {
+      const nextItem = await scheduleApi.create(draft)
+      setItems((current) => [nextItem, ...current])
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '创建日程失败'
+      setError(message)
+      throw err
+    }
   }
 
-  const toggleComplete = (id: string) => {
-    setItems((current) =>
-      current.map((item) => (item.id === id ? { ...item, completed: !item.completed } : item)),
-    )
+  const toggleComplete = async (id: string) => {
+    setError(null)
+
+    try {
+      const updatedItem = await scheduleApi.toggleCompleted(id)
+      setItems((current) => current.map((item) => (item.id === id ? updatedItem : item)))
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '更新日程状态失败'
+      setError(message)
+    }
   }
 
   return {
@@ -81,8 +68,11 @@ export function useSchedule() {
     filteredItems,
     todayItems,
     activeCategory,
+    loading,
+    error,
     setActiveCategory,
     createSchedule,
     toggleComplete,
+    reload: loadSchedules,
   }
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ScheduleCalendar from '../components/schedule/ScheduleCalendar'
+import DailyTaskPanel from '../components/schedule/DailyTaskPanel'
 import ScheduleFormModal from '../components/schedule/ScheduleFormModal'
 import ScheduleHeader from '../components/schedule/ScheduleHeader'
 import ScheduleList from '../components/schedule/ScheduleList'
@@ -26,7 +27,10 @@ export default function SchedulePage() {
 
       <div className="grid gap-6 xl:grid-cols-[1fr_390px]">
         <ScheduleCalendar items={filteredItems} />
-        <ScheduleList items={todayItems} onToggleComplete={toggleComplete} />
+        <div className="space-y-6">
+          <ScheduleList items={todayItems} onToggleComplete={toggleComplete} />
+          <DailyTaskPanel />
+        </div>
       </div>
 
       <ScheduleFormModal open={modalOpen} onClose={() => setModalOpen(false)} onSubmit={createSchedule} />

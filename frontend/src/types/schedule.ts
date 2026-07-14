@@ -24,3 +24,28 @@ export interface ScheduleDraft {
   startTime: string
   endTime: string
 }
+
+export interface DailyTask {
+  id: string
+  title: string
+  description: string
+  enabled: boolean
+  taskDate: string
+  completedToday: boolean
+  completedAt: string | null
+}
+
+export interface DailyTaskDraft {
+  title: string
+  description: string
+}
+
+export interface ReminderMessage {
+  id: string
+  dailyTaskId: string
+  reminderDate: string
+  title: string
+  content: string
+  read: boolean
+  createdAt: string
+}

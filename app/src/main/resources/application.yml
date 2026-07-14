@@ -13,10 +13,10 @@ spring:
     virtual:
       enabled: true
   datasource:
-    url: jdbc:h2:file:./data/time-core;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
-    username: sa
-    password:
-    driver-class-name: org.h2.Driver
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:time_core}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:password}
+    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
@@ -24,10 +24,6 @@ spring:
     properties:
       hibernate:
         format_sql: true
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
 
 management:
   endpoints:
@@ -38,3 +34,8 @@ management:
     health:
       probes:
         enabled: true
+
+time-core:
+  daily-task:
+    reminder-cron: ${DAILY_TASK_REMINDER_CRON:0 0 7 * * *}
+    reminder-zone: ${DAILY_TASK_REMINDER_ZONE:Asia/Shanghai}
