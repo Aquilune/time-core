@@ -21,7 +21,9 @@ export default function ScheduleHeader({ activeCategory, onCategoryChange, onCre
       <div>
         <p className="text-sm font-semibold text-primary-700 dark:text-primary-300">Schedule</p>
         <h1 className="mt-1 text-3xl font-bold text-slate-950 dark:text-white">日程管理</h1>
-        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">把学习、工作、生活和社区分享放在同一个节奏里。</p>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+          把学习、工作、生活和社区分享放在同一个节奏里。
+        </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">

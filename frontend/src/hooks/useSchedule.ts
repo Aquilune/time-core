@@ -14,11 +14,9 @@ export function useSchedule() {
     setError(null)
 
     try {
-      const schedules = await scheduleApi.list()
-      setItems(schedules)
+      setItems(await scheduleApi.list())
     } catch (err) {
-      const message = err instanceof Error ? err.message : '加载日程失败'
-      setError(message)
+      setError(err instanceof Error ? err.message : '加载日程失败')
     } finally {
       setLoading(false)
     }
@@ -44,9 +42,34 @@ export function useSchedule() {
     try {
       const nextItem = await scheduleApi.create(draft)
       setItems((current) => [nextItem, ...current])
+      return nextItem
     } catch (err) {
-      const message = err instanceof Error ? err.message : '创建日程失败'
-      setError(message)
+      setError(err instanceof Error ? err.message : '创建日程失败')
+      throw err
+    }
+  }
+
+  const updateSchedule = async (id: string, draft: ScheduleDraft) => {
+    setError(null)
+
+    try {
+      const updatedItem = await scheduleApi.update(id, draft)
+      setItems((current) => current.map((item) => (item.id === id ? updatedItem : item)))
+      return updatedItem
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '更新日程失败')
+      throw err
+    }
+  }
+
+  const deleteSchedule = async (id: string) => {
+    setError(null)
+
+    try {
+      await scheduleApi.delete(id)
+      setItems((current) => current.filter((item) => item.id !== id))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '删除日程失败')
       throw err
     }
   }
@@ -57,9 +80,10 @@ export function useSchedule() {
     try {
       const updatedItem = await scheduleApi.toggleCompleted(id)
       setItems((current) => current.map((item) => (item.id === id ? updatedItem : item)))
+      return updatedItem
     } catch (err) {
-      const message = err instanceof Error ? err.message : '更新日程状态失败'
-      setError(message)
+      setError(err instanceof Error ? err.message : '更新日程状态失败')
+      throw err
     }
   }
 
@@ -72,6 +96,8 @@ export function useSchedule() {
     error,
     setActiveCategory,
     createSchedule,
+    updateSchedule,
+    deleteSchedule,
     toggleComplete,
     reload: loadSchedules,
   }

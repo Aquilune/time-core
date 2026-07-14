@@ -47,9 +47,24 @@ export const scheduleApi = {
     return assertSuccess(result).map(toScheduleItem)
   },
 
+  async get(id: string): Promise<ScheduleItem> {
+    const result = await request.get<unknown, ApiResult<ScheduleResponse>>(`/schedules/${id}`)
+    return toScheduleItem(assertSuccess(result))
+  },
+
   async create(draft: ScheduleDraft): Promise<ScheduleItem> {
     const result = await request.post<unknown, ApiResult<ScheduleResponse>>('/schedules', draft)
     return toScheduleItem(assertSuccess(result))
+  },
+
+  async update(id: string, draft: ScheduleDraft): Promise<ScheduleItem> {
+    const result = await request.put<unknown, ApiResult<ScheduleResponse>>(`/schedules/${id}`, draft)
+    return toScheduleItem(assertSuccess(result))
+  },
+
+  async delete(id: string): Promise<void> {
+    const result = await request.delete<unknown, ApiResult<null>>(`/schedules/${id}`)
+    assertSuccess(result)
   },
 
   async toggleCompleted(id: string): Promise<ScheduleItem> {

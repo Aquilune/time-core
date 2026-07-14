@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { X } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import type { ScheduleDraft } from '../../types/schedule'
 
 const initialDraft: ScheduleDraft = {
@@ -16,12 +16,26 @@ const initialDraft: ScheduleDraft = {
 
 interface ScheduleFormModalProps {
   open: boolean
+  mode?: 'create' | 'edit'
+  initialValue?: ScheduleDraft | null
   onClose: () => void
   onSubmit: (draft: ScheduleDraft) => void | Promise<void>
 }
 
-export default function ScheduleFormModal({ open, onClose, onSubmit }: ScheduleFormModalProps) {
-  const [draft, setDraft] = useState<ScheduleDraft>(initialDraft)
+export default function ScheduleFormModal({
+  open,
+  mode = 'create',
+  initialValue,
+  onClose,
+  onSubmit,
+}: ScheduleFormModalProps) {
+  const [draft, setDraft] = useState<ScheduleDraft>(initialValue ?? initialDraft)
+
+  useEffect(() => {
+    if (open) {
+      setDraft(initialValue ?? initialDraft)
+    }
+  }, [initialValue, open])
 
   if (!open) {
     return null
@@ -43,8 +57,12 @@ export default function ScheduleFormModal({ open, onClose, onSubmit }: ScheduleF
       <div className="w-full max-w-xl rounded-lg bg-white shadow-2xl dark:bg-slate-900">
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
           <div>
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">新建日程</h2>
-            <p className="text-sm text-slate-500 dark:text-slate-400">先做前端本地状态，后续可无缝替换为 API 提交。</p>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              {mode === 'edit' ? '编辑日程' : '新建日程'}
+            </h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              保存后会同步到后端和 PostgreSQL 数据库。
+            </p>
           </div>
           <button onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800">
             <X className="h-5 w-5" />
@@ -59,7 +77,7 @@ export default function ScheduleFormModal({ open, onClose, onSubmit }: ScheduleF
               value={draft.title}
               onChange={(event) => updateDraft('title', event.target.value)}
               className="field w-full"
-              placeholder="例如：完成日程模块页面拆分"
+              placeholder="例如：完成日程模块页面优化"
             />
           </label>
 
