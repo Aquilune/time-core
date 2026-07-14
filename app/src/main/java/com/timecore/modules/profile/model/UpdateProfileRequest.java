@@ -7,9 +7,15 @@ public class UpdateProfileRequest {
     @NotBlank(message = "Display name is required")
     private String displayName;
     private String headline;
+    private String gender;
+    private String age;
+    private String phone;
+    private String email;
+    private String organization;
     private String location;
     private String role;
     private String education;
+    private String degree;
     private String bio;
     private String vision;
     private String currentFocus;
@@ -21,12 +27,24 @@ public class UpdateProfileRequest {
     public void setDisplayName(String displayName) { this.displayName = displayName; }
     public String getHeadline() { return headline; }
     public void setHeadline(String headline) { this.headline = headline; }
+    public String getGender() { return gender; }
+    public void setGender(String gender) { this.gender = gender; }
+    public String getAge() { return age; }
+    public void setAge(String age) { this.age = age; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getOrganization() { return organization; }
+    public void setOrganization(String organization) { this.organization = organization; }
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
     public String getEducation() { return education; }
     public void setEducation(String education) { this.education = education; }
+    public String getDegree() { return degree; }
+    public void setDegree(String degree) { this.degree = degree; }
     public String getBio() { return bio; }
     public void setBio(String bio) { this.bio = bio; }
     public String getVision() { return vision; }

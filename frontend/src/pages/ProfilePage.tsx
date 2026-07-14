@@ -1,4 +1,21 @@
-import { Edit3, Eye, GraduationCap, MapPin, Plus, Save, Sparkles, Target, Trash2, X } from 'lucide-react'
+import {
+  BadgeInfo,
+  Building2,
+  Cake,
+  Edit3,
+  Eye,
+  GraduationCap,
+  Mail,
+  MapPin,
+  Phone,
+  Plus,
+  Save,
+  Sparkles,
+  Target,
+  Trash2,
+  UserRound,
+  X,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useProfile } from '../hooks/useProfile'
 import type { Profile, ProfileItem, ProfileItemType } from '../types/profile'
@@ -134,7 +151,13 @@ export default function ProfilePage() {
                 <input className="field" value={current.headline} onChange={(event) => updateField('headline', event.target.value)} placeholder="一句话介绍" />
                 <input className="field" value={current.role} onChange={(event) => updateField('role', event.target.value)} placeholder="身份/角色" />
                 <input className="field" value={current.location} onChange={(event) => updateField('location', event.target.value)} placeholder="所在地" />
-                <input className="field md:col-span-2" value={current.education} onChange={(event) => updateField('education', event.target.value)} placeholder="教育/学习背景" />
+                <input className="field" value={current.gender ?? ''} onChange={(event) => updateField('gender', event.target.value)} placeholder="性别" />
+                <input className="field" value={current.age ?? ''} onChange={(event) => updateField('age', event.target.value)} placeholder="年龄/阶段，例如：21 岁、年轻" />
+                <input className="field" value={current.phone ?? ''} onChange={(event) => updateField('phone', event.target.value)} placeholder="电话" />
+                <input className="field" value={current.email ?? ''} onChange={(event) => updateField('email', event.target.value)} placeholder="邮箱" />
+                <input className="field" value={current.organization ?? ''} onChange={(event) => updateField('organization', event.target.value)} placeholder="学校或公司" />
+                <input className="field" value={current.degree ?? ''} onChange={(event) => updateField('degree', event.target.value)} placeholder="学历" />
+                <input className="field md:col-span-2" value={current.education} onChange={(event) => updateField('education', event.target.value)} placeholder="教育/学习背景补充" />
                 <textarea className="field min-h-28 md:col-span-2" value={current.bio} onChange={(event) => updateField('bio', event.target.value)} placeholder="自我介绍" />
               </div>
             ) : (
@@ -142,10 +165,16 @@ export default function ProfilePage() {
                 <h2 className="text-4xl font-bold text-slate-950 dark:text-white">{current.displayName}</h2>
                 <p className="mt-3 text-xl font-semibold text-primary-700 dark:text-primary-300">{current.headline}</p>
                 <p className="mt-5 max-w-3xl leading-7 text-slate-600 dark:text-slate-300">{current.bio}</p>
-                <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                  <InfoCard icon={Eye} label="当前身份" value={current.role} />
+                <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <InfoCard icon={UserRound} label="当前身份" value={current.role} />
+                  <InfoCard icon={BadgeInfo} label="性别" value={current.gender} />
+                  <InfoCard icon={Cake} label="年龄" value={current.age} />
+                  <InfoCard icon={Phone} label="电话" value={current.phone} />
+                  <InfoCard icon={Mail} label="邮箱" value={current.email} />
+                  <InfoCard icon={Building2} label="学校/公司" value={current.organization} />
+                  <InfoCard icon={GraduationCap} label="学历" value={current.degree} />
                   <InfoCard icon={MapPin} label="所在地" value={current.location} />
-                  <InfoCard icon={GraduationCap} label="学习背景" value={current.education} />
+                  <InfoCard icon={Eye} label="学习背景" value={current.education} />
                 </div>
               </>
             )}
@@ -194,12 +223,12 @@ export default function ProfilePage() {
   )
 }
 
-function InfoCard({ icon: Icon, label, value }: { icon: typeof Eye; label: string; value: string }) {
+function InfoCard({ icon: Icon, label, value }: { icon: typeof Eye; label: string; value?: string }) {
   return (
     <div className="rounded-lg bg-slate-50 p-4 dark:bg-slate-800">
       <Icon className="h-5 w-5 text-primary-600" />
       <p className="mt-3 text-xs font-semibold text-slate-400">{label}</p>
-      <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">{value}</p>
+      <p className="mt-1 break-words text-sm font-bold text-slate-900 dark:text-white">{value || '待补充'}</p>
     </div>
   )
 }

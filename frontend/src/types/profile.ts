@@ -21,8 +21,14 @@ export interface Profile {
   id?: string
   displayName: string
   headline: string
+  gender: string
+  age: string
+  phone: string
+  email: string
+  organization: string
   location: string
   role: string
+  degree: string
   education: string
   bio: string
   vision: string

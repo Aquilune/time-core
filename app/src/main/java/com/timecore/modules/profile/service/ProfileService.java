@@ -58,8 +58,14 @@ public class ProfileService {
         PersonalProfileEntity profile = new PersonalProfileEntity();
         profile.setDisplayName("你的名字");
         profile.setHeadline("正在认真建设自己的人");
+        profile.setGender("未设置");
+        profile.setAge("年轻");
+        profile.setPhone("待补充");
+        profile.setEmail("yourname@example.com");
+        profile.setOrganization("学校或公司");
         profile.setLocation("中国");
         profile.setRole("全栈学习者 / 时间管理实践者");
+        profile.setDegree("持续学习中");
         profile.setEducation("持续学习中");
         profile.setBio("这里是一个用于整理自我介绍、成长证据和阶段目标的个人主页。它不只展示结果，也记录你如何一步步把自己建设起来。");
         profile.setVision("成为一个有稳定执行力、清晰表达力和持续创造力的人。");
@@ -98,8 +104,14 @@ public class ProfileService {
     private void fillProfile(PersonalProfileEntity profile, UpdateProfileRequest request) {
         profile.setDisplayName(request.getDisplayName());
         profile.setHeadline(request.getHeadline());
+        profile.setGender(request.getGender());
+        profile.setAge(request.getAge());
+        profile.setPhone(request.getPhone());
+        profile.setEmail(request.getEmail());
+        profile.setOrganization(request.getOrganization());
         profile.setLocation(request.getLocation());
         profile.setRole(request.getRole());
+        profile.setDegree(request.getDegree());
         profile.setEducation(request.getEducation());
         profile.setBio(request.getBio());
         profile.setVision(request.getVision());
@@ -124,8 +136,14 @@ public class ProfileService {
         dto.setId(String.valueOf(profile.getId()));
         dto.setDisplayName(profile.getDisplayName());
         dto.setHeadline(profile.getHeadline());
+        dto.setGender(profile.getGender());
+        dto.setAge(profile.getAge());
+        dto.setPhone(profile.getPhone());
+        dto.setEmail(profile.getEmail());
+        dto.setOrganization(profile.getOrganization());
         dto.setLocation(profile.getLocation());
         dto.setRole(profile.getRole());
+        dto.setDegree(profile.getDegree());
         dto.setEducation(profile.getEducation());
         dto.setBio(profile.getBio());
         dto.setVision(profile.getVision());
