@@ -37,6 +37,7 @@ export default function SchedulePage() {
     updateSchedule,
     deleteSchedule,
     toggleComplete,
+    reload,
   } = useSchedule()
 
   const sortedFilteredItems = useMemo(

@@ -9,6 +9,18 @@ server:
 spring:
   application:
     name: time-core
+  ai:
+    model:
+      # 本项目模仿 interview-guide，使用 app.ai.providers + LlmProviderRegistry 手动创建 ChatClient。
+      # 因此关闭 Spring AI starter 默认自动创建的 OpenAI Chat/Embedding/Image/Audio Bean，
+      # 避免它们在启动阶段强制读取 spring.ai.openai.api-key 并导致 BeanCreationException。
+      chat: none
+      embedding: none
+      image: none
+      audio:
+        transcription: none
+        speech: none
+      moderation: none
   threads:
     virtual:
       enabled: true
@@ -17,6 +29,13 @@ spring:
     username: ${POSTGRES_USER:postgres}
     password: ${POSTGRES_PASSWORD:password}
     driver-class-name: org.postgresql.Driver
+  servlet:
+    multipart:
+      # 允许上传较大的学习资料文件。默认 1GB，可在 .env 中通过 MAX_UPLOAD_FILE_SIZE 调整。
+      max-file-size: ${MAX_UPLOAD_FILE_SIZE:1GB}
+      max-request-size: ${MAX_UPLOAD_REQUEST_SIZE:1GB}
+      # 超过阈值后写入临时文件，避免大文件全部堆在内存中。
+      file-size-threshold: ${UPLOAD_FILE_SIZE_THRESHOLD:2MB}
   jpa:
     hibernate:
       ddl-auto: update
@@ -39,3 +58,38 @@ time-core:
   daily-task:
     reminder-cron: ${DAILY_TASK_REMINDER_CRON:0 0 7 * * *}
     reminder-zone: ${DAILY_TASK_REMINDER_ZONE:Asia/Shanghai}
+  ai-plan:
+    # 大文件可上传 1GB，但不建议把全部文本放进内存/Prompt。
+    # 这里限制 Tika 最多提取 10MB 文本；真正发送给 AI 的内容还会在服务里进一步截断。
+    max-extracted-text-chars: ${AI_PLAN_MAX_EXTRACTED_TEXT_CHARS:10485760}
+
+app:
+  ai:
+    # AI 总开关：false 时不会调用真实大模型，学习计划走本地规则兜底。
+    enabled: ${AI_ENABLED:false}
+    # 默认模型供应商，对应 providers 下的 key，例如 openai 或 deepseek。
+    default-provider: ${AI_DEFAULT_PROVIDER:openai}
+    # 结构化输出失败后的最大尝试次数。模型偶尔会返回非法 JSON，重试可以提高成功率。
+    structured-max-attempts: ${AI_STRUCTURED_MAX_ATTEMPTS:2}
+    # 多个 OpenAI-compatible provider 配置。业务代码通过 LlmProviderRegistry 按 key 获取 ChatClient。
+    providers:
+      openai:
+        # base-url 可以写到域名，也可以写到 /v1；ApiPathResolver 会自动补齐 /v1。
+        base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+        # API Key 不要写死在配置文件里，开发时用环境变量注入。
+        api-key: ${OPENAI_API_KEY:}
+        # 实际调用的模型名称。
+        model: ${OPENAI_MODEL:gpt-4.1-mini}
+        # temperature 越低输出越稳定，越适合 JSON 结构化输出。
+        temperature: ${OPENAI_TEMPERATURE:0.2}
+      deepseek:
+        base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+        api-key: ${DEEPSEEK_API_KEY:}
+        model: ${DEEPSEEK_MODEL:deepseek-chat}
+        temperature: ${DEEPSEEK_TEMPERATURE:0.2}
+      dashscope:
+        # 阿里云百炼 OpenAI 兼容接口，默认使用华北 2（北京）按量计费地址。
+        base-url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+        api-key: ${DASHSCOPE_API_KEY:}
+        model: ${DASHSCOPE_MODEL:qwen-plus}
+        temperature: ${DASHSCOPE_TEMPERATURE:0.2}

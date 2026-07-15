@@ -5,6 +5,7 @@ import Layout from './components/Layout'
 import { ROUTES } from './constants/routes'
 
 const SchedulePage = lazy(() => import('./pages/SchedulePage'))
+const AiPlansPage = lazy(() => import('./pages/AiPlansPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const CommunityPage = lazy(() => import('./pages/CommunityPage'))
 
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/" element={<Layout />}>
             <Route index element={<Navigate to={ROUTES.schedule} replace />} />
             <Route path="schedule" element={<SchedulePage />} />
+            <Route path="ai-plans" element={<AiPlansPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="community" element={<CommunityPage />} />
           </Route>

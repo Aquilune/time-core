@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { CalendarDays, ChevronRight, Compass, Moon, Share2, Sun, UserRound } from 'lucide-react'
+import { BrainCircuit, CalendarDays, ChevronRight, Compass, Moon, Share2, Sun, UserRound } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
 import { ROUTES } from '../constants/routes'
 
@@ -15,6 +15,13 @@ const navGroups = [
         label: '日程管理',
         description: '安排任务、会议和学习计划',
         icon: CalendarDays,
+      },
+      {
+        id: 'aiPlans',
+        path: ROUTES.aiPlans,
+        label: 'AI 学习计划',
+        description: '资料解析、计划生成与应用',
+        icon: BrainCircuit,
       },
       {
         id: 'profile',

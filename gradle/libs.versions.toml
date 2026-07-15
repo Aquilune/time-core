@@ -2,6 +2,7 @@
 
 [versions]
 spring-boot = "4.1.0"
+springAi = "2.0.0"
 lombok = "1.18.36"
 junit-jupiter = "5.12.0"
 
